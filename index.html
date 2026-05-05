@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Math made eazy</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#000000" />
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: #0f172a;
+      color: #fff;
+    }
+
+    header {
+      padding: 15px;
+      text-align: center;
+      background: #020617;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .container {
+      display: flex;
+      height: calc(100vh - 60px);
+    }
+
+    .sidebar {
+      width: 320px;
+      background: #020617;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .display {
+      background: #111827;
+      padding: 15px;
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      min-height: 60px;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      padding: 15px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 6px;
+      background: #1f2937;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #374151;
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tabs {
+      display: flex;
+      background: #020617;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+
+    .tab.active {
+      border-bottom: 2px solid #38bdf8;
+    }
+
+    .content {
+      flex: 1;
+      position: relative;
+    }
+
+    .panel {
+      display: none;
+      height: 100%;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    #graph2d, #graph3d {
+      width: 100%;
+      height: 100%;
+    }
+
+    .input-area {
+      padding: 10px;
+      background: #020617;
+      display: flex;
+      gap: 10px;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+      background: #1f2937;
+      color: white;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  CalcPro – Scientific & Graphing Calculator
+</header>
+
+<div class="container">
+
+  <!-- LEFT: Calculator -->
+  <div class="sidebar">
+
+    <div class="display" id="display">0</div>
+
+    <div class="buttons">
+      <button onclick="press('7')">7</button>
+      <button onclick="press('8')">8</button>
+      <button onclick="press('9')">9</button>
+      <button onclick="press('/')">÷</button>
+
+      <button onclick="press('4')">4</button>
+      <button onclick="press('5')">5</button>
+      <button onclick="press('6')">6</button>
+      <button onclick="press('*')">×</button>
+
+      <button onclick="press('1')">1</button>
+      <button onclick="press('2')">2</button>
+      <button onclick="press('3')">3</button>
+      <button onclick="press('-')">−</button>
+
+      <button onclick="press('0')">0</button>
+      <button onclick="press('.')">.</button>
+      <button onclick="calculate()">=</button>
+      <button onclick="press('+')">+</button>
+
+      <button onclick="press('sin(')">sin</button>
+      <button onclick="press('cos(')">cos</button>
+      <button onclick="press('tan(')">tan</button>
+      <button onclick="press('^')">^</button>
+
+      <button onclick="press('log(')">log</button>
+      <button onclick="press('sqrt(')">√</button>
+      <button onclick="clearDisplay()">C</button>
+      <button onclick="press('pi')">π</button>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: Graph Area -->
+  <div class="main">
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('calc')">Calculator</div>
+      <div class="tab" onclick="switchTab('2d')">2D Graph</div>
+      <div class="tab" onclick="switchTab('3d')">3D Graph</div>
+    </div>
+
+    <div class="content">
+
+      <!-- Calculator Panel -->
+      <div id="calc" class="panel active"></div>
+
+      <!-- 2D Graph -->
+      <div id="2d" class="panel">
+        <div class="input-area">
+          <input id="func2d" placeholder="Enter function e.g. x^2 + 3*x"/>
+          <button onclick="plot2D()">Plot</button>
+        </div>
+        <div id="graph2d"></div>
+      </div>
+
+      <!-- 3D Graph -->
+      <div id="3d" class="panel">
+        <div class="input-area">
+          <input id="func3d" placeholder="Example: sin(x)*cos(y)"/>
+          <button onclick="plot3D()">Plot</button>
+        </div>
+        <div id="graph3d"></div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/mathjs/lib/browser/math.js"></script>
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+<script>
+let current = "";
+
+function press(val) {
+  current += val;
+  document.getElementById("display").innerText = current;
+}
+
+function clearDisplay() {
+  current = "";
+  document.getElementById("display").innerText = "0";
+}
+
+function calculate() {
+  try {
+    current = math.evaluate(current).toString();
+    document.getElementById("display").innerText = current;
+  } catch {
+    document.getElementById("display").innerText = "Error";
+  }
+}
+
+function switchTab(tab) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+
+  event.target.classList.add("active");
+  document.getElementById(tab).classList.add("active");
+}
+
+function plot2D() {
+  const expr = document.getElementById("func2d").value;
+
+  let x = [], y = [];
+
+  for (let i = -10; i <= 10; i += 0.1) {
+    x.push(i);
+    try {
+      y.push(math.evaluate(expr, { x: i }));
+    } catch {
+      y.push(null);
+    }
+  }
+
+  Plotly.newPlot("graph2d", [{ x, y, type: "scatter" }]);
+}
+
+function plot3D() {
+  let z = [], x = [], y = [];
+
+  for (let i = -10; i < 10; i++) {
+    x.push(i);
+    y.push(i);
+    let row = [];
+
+    for (let j = -10; j < 10; j++) {
+      row.push(Math.sin(i) * Math.cos(j));
+    }
+
+    z.push(row);
+  }
+
+  Plotly.newPlot("graph3d", [{
+    z: z,
+    type: "surface"
+  }]);
+}
+</script>
+
+</body>
+</html>
